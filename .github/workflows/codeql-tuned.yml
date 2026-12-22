@@ -1,0 +1,35 @@
+# Added by zazzcode for a scanner comparison. The application code is unchanged.
+name: CodeQL tuned
+on:
+  push:
+    branches: [codeql-tuned]
+permissions:
+  contents: read
+  actions: read
+  security-events: read
+  packages: read
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python]
+        config: [synthetics, audit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          config-file: GitHubSecurityLab/CodeQL-Community-Packs/configs/${{ matrix.config }}.yml@7e4deb801728aa1e22ff411811640e1f610d86da
+      - uses: github/codeql-action/analyze@v4
+        with:
+          upload: never
+          output: sarif
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.language }}-${{ matrix.config }}
+          path: sarif
